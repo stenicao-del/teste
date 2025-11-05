@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cronômetro Capivara Clube</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+            background-image: url('https://source.unsplash.com/1600x900/?racing,track,circuit');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-blend-mode: overlay;
+        }
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: rgba(18, 18, 18, 0.85);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 2.8em;
+            color: #4CAF50;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            margin: 0;
+            font-weight: bold;
+        }
+        header p {
+            margin-top: 5px;
+            font-size: 1.1em;
+        }
+        .live-section {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .time-box, .record-box, .king-box {
+            background-color: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            cursor: default;
+        }
+        .time-box:hover, .record-box:hover, .king-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+        .king-box {
+            max-width: 950px;
+            background-color: #2b2b2b;
+            border-color: #FFC107;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .king-box h2 {
+            color: #FFC107;
+            font-size: 2.2em;
+            font-weight: bold;
+        }
+        /* Estilos do novo layout do Rei da Pista */
+        .king-info .tempo {
+            font-size: 4em;
+            font-weight: bold;
+            color: #FFC107;
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        .king-info .piloto-info {
+            font-size: 1.6em;
+            color: #4CAF50;
+            margin: 10px 0;
+        }
+        .king-info .pista-record {
+            font-size: 1.2em;
+            font-style: italic;
+            color: #e0e0e0;
+        }
+        .record-box.new-record, .king-box.new-record {
+            border-color: #FFC107;
+            box-shadow: 0 0 25px rgba(255, 193, 7, 0.8);
+            animation: flashBorder 1.5s infinite alternate, scaleUp 0.5s ease-in-out;
+        }
+        @keyframes flashBorder {
+            0%, 100% { border-color: #FFC107; }
+            50% { border-color: #ff5722; }
+        }
+        @keyframes scaleUp {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .time-box h2, .status-box h2, .record-box h2 {
+            margin: 0 0 10px;
+            font-size: 1.6em;
+            color: #4CAF50;
+        }
+        .time-display, .record-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #FFC107;
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        .record-info {
+            font-size: 1.2em;
+            margin-top: 5px;
+            color: #fff;
+        }
+        .ranking-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .category-ranking {
+            background-color: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .category-ranking h2 {
+            background-color: #333;
+            color: #4CAF50;
+            margin: 0;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            border-bottom: 2px solid #4CAF50;
+        }
+        .category-ranking table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1em;
+        }
+        .category-ranking th, .category-ranking td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+            transition: background-color 0.3s;
+        }
+        .category-ranking th {
+            background-color: #444;
+            color: #e0e0e0;
+            font-size: 1.1em;
+            text-transform: uppercase;
+        }
+        .category-ranking tr:nth-child(even) {
+            background-color: #2a2a2a;
+        }
+        .category-ranking tr:hover {
+            background-color: #383838;
+        }
+        .category-ranking td:nth-child(6) {
+            font-weight: bold;
+            color: #FFC107;
+        }
+        .category-filter {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .category-filter label, .category-filter select {
+            font-size: 1.2em;
+            color: #e0e0e0;
+        }
+        .category-filter select {
+            background-color: #333;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: #e0e0e0;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .category-filter select:focus {
+            border-color: #4CAF50;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        @media (max-width: 768px) {
+            .live-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            .time-box, .record-box, .king-box {
+                max-width: 100%;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .time-display, .record-display {
+                font-size: 3em;
+            }
+            .king-info .tempo {
+                font-size: 3em;
+            }
+            .king-info .piloto-info {
+                font-size: 1.2em;
+            }
+            .king-info .pista-record {
+                font-size: 1em;
+            }
+        }
+    </style>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Capivara Clube - Dashboard</h1>
+            <p>Status da Conexão: <span id="connection-status" style="color: #FF5722;">Desconectado</span></p>
+        </header>
+
+        <div class="live-section">
+            <div class="time-box">
+                <h2>PISTA 1 - TEMPO FINAL</h2>
+                <div id="pista1-time" class="time-display">00.000s</div>
+            </div>
+            <div class="time-box">
+                <h2>PISTA 2 - TEMPO FINAL</h2>
+                <div id="pista2-time" class="time-display">00.000s</div>
+            </div>
+        </div>
+
+        <div class="live-section">
+            <div class="record-box" id="record-pista1-box">
+                <h2>RECORD PISTA 1</h2>
+                <div id="record-pista1-time" class="record-display">0.000s</div>
+                <div id="record-pista1-info" class="record-info">Aguardando...</div>
+            </div>
+            <div class="record-box" id="record-pista2-box">
+                <h2>RECORD PISTA 2</h2>
+                <div id="record-pista2-time" class="record-display">0.000s</div>
+                <div id="record-pista2-info" class="record-info">Aguardando...</div>
+            </div>
+        </div>
+
+        <div class="live-section">
+            <div class="king-box">
+                <h2>REI DA PISTA</h2>
+                <div class="king-info">
+                    <div id="king-time" class="tempo">0.000s</div>
+                    <div id="king-piloto-info" class="piloto-info"></div>
+                    <div id="king-track" class="pista-record"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-filter">
+            <label for="categoria">Filtrar por Categoria:</label>
+            <select id="categoria" onchange="updateRanking()"></select>
+        </div>
+
+        <div class="ranking-section">
+            <div class="category-ranking">
+                <h2>Ranking</h2>
+                <div class="table-container">
+                    <table id="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Posição</th>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Melhor Tempo P1</th>
+                                <th>Melhor Tempo P2</th>
+                                <th>Somatória</th>
+                                <th>Diferença</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAÇÃO ---
+        const googleScriptURL = "https://script.google.com/macros/s/AKfycbwsdGxPrl-eaQcaGC5xFHgQO1QkfGYly2YcF07UjAFHGedOPycz4wcHNA9MZLkEI8g/exec";
+        
+        // 🚀 CORRIGIDO: Usando o protocolo ws:// e a porta 8080 do Mosquitto para conexão via WebSockets
+        const mqttServer = 'ws://test.mosquitto.org:8080/mqtt'; 
+        const clientId = 'web_dashboard_' + Math.random().toString(16).substr(2, 8);
+        
+        // Tópicos que o seu ESP está publicando
+        const TOPIC_TEMPO_FINAL_P1 = "cronometro/resultado/pista1";
+        const TOPIC_TEMPO_FINAL_P2 = "cronometro/resultado/pista2";
+        const TOPIC_LCD_STATUS = "cronometro/lcd";
+
+        const client = mqtt.connect(mqttServer, { clientId: clientId });
+
+        const elements = {
+            connectionStatus: document.getElementById('connection-status'),
+            pista1Time: document.getElementById('pista1-time'),
+            pista2Time: document.getElementById('pista2-time'),
+            rankingBody: document.getElementById('ranking-body'),
+            categoriaSelect: document.getElementById('categoria'),
+            recordPista1Time: document.getElementById('record-pista1-time'),
+            recordPista2Time: document.getElementById('record-pista2-time'),
+            recordPista1Box: document.getElementById('record-pista1-box'),
+            recordPista2Box: document.getElementById('record-pista2-box'),
+            recordPista1Info: document.getElementById('record-pista1-info'),
+            recordPista2Info: document.getElementById('record-pista2-info'),
+            kingTime: document.getElementById('king-time'),
+            kingPilotoInfo: document.getElementById('king-piloto-info'),
+            kingTrack: document.getElementById('king-track')
+        };
+        
+        const pistaRecords = {
+            pista1: {
+                record: Infinity,
+                timeEl: elements.recordPista1Time,
+                boxEl: elements.recordPista1Box,
+                infoEl: elements.recordPista1Info,
+                piloto: '',
+                categoria: ''
+            },
+            pista2: {
+                record: Infinity,
+                timeEl: elements.recordPista2Time,
+                boxEl: elements.recordPista2Box,
+                infoEl: elements.recordPista2Info,
+                piloto: '',
+                categoria: ''
+            }
+        };
+
+        client.on('connect', () => {
+            console.log('Conectado ao broker MQTT.');
+            elements.connectionStatus.textContent = 'Conectado';
+            elements.connectionStatus.style.color = '#4CAF50';
+            
+            client.subscribe(TOPIC_TEMPO_FINAL_P1);
+            client.subscribe(TOPIC_TEMPO_FINAL_P2);
+            client.subscribe(TOPIC_LCD_STATUS);
+            
+            console.log('Inscrito nos tópicos de resultado final.');
+            updateRanking();
+        });
+
+        client.on('error', (error) => {
+            console.error('Erro de conexão MQTT:', error);
+            elements.connectionStatus.textContent = 'Erro';
+            elements.connectionStatus.style.color = '#F44336';
+        });
+
+        client.on('message', (topic, message) => {
+            const messageString = message.toString();
+            console.log(`Mensagem recebida no tópico ${topic}: ${messageString}`);
+
+            if (topic === TOPIC_TEMPO_FINAL_P1) {
+                const tempo = parseFloat(messageString);
+                elements.pista1Time.textContent = tempo.toFixed(3) + "s";
+            } else if (topic === TOPIC_TEMPO_FINAL_P2) {
+                const tempo = parseFloat(messageString);
+                elements.pista2Time.textContent = tempo.toFixed(3) + "s";
+            } else if (topic === TOPIC_LCD_STATUS) {
+                if (messageString.includes("Pistas Liberadas")) {
+                    elements.pista1Time.textContent = "00.000s";
+                    elements.pista2Time.textContent = "00.000s";
+                }
+            }
+        });
+
+        async function updateRanking() {
+            try {
+                const response = await fetch(googleScriptURL);
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status} - ${response.statusText}`);
+                }
+                const data = await response.json();
+                
+                // Se a resposta do Apps Script indicar um erro, não atualizamos o dashboard.
+                if (data.error) {
+                    throw new Error(`Erro do Apps Script: ${data.error}`);
+                }
+                
+                // O código abaixo só é executado se a requisição foi um sucesso.
+                const competidores = {};
+                data.forEach(item => {
+                    const id = item.id_p1 || item.id_p2;
+                    const nome = item.nome_p1 || item.nome_p2;
+                    const categoria = item.categoria_p1 || item.categoria_p2;
+
+                    if (!competidores[id]) {
+                        competidores[id] = { nome: nome, categoria: categoria, melhorTempoP1: Infinity, melhorTempoP2: Infinity };
+                    }
+                    if (item.tempo_p1 > 0) {
+                        competidores[id].melhorTempoP1 = Math.min(competidores[id].melhorTempoP1, item.tempo_p1);
+                    }
+                    if (item.tempo_p2 > 0) {
+                        competidores[id].melhorTempoP2 = Math.min(competidores[id].melhorTempoP2, item.tempo_p2);
+                    }
+                });
+
+                // Encontrando o Rei da Pista (menor tempo geral)
+                let kingOfTheTrack = { tempo: Infinity, nome: '', categoria: '', pista: '' };
+                data.forEach(item => {
+                    if (item.tempo_p1 > 0 && item.tempo_p1 < kingOfTheTrack.tempo) {
+                        kingOfTheTrack.tempo = item.tempo_p1;
+                        kingOfTheTrack.nome = item.nome_p1;
+                        kingOfTheTrack.categoria = item.categoria_p1;
+                        kingOfTheTrack.pista = 'Pista 1';
+                    }
+                    if (item.tempo_p2 > 0 && item.tempo_p2 < kingOfTheTrack.tempo) {
+                        kingOfTheTrack.tempo = item.tempo_p2;
+                        kingOfTheTrack.nome = item.nome_p2;
+                        kingOfTheTrack.categoria = item.categoria_p2;
+                        kingOfTheTrack.pista = 'Pista 2';
+                    }
+                });
+                
+                // Atualiza a exibição do Rei da Pista
+                if (kingOfTheTrack.tempo !== Infinity) {
+                    elements.kingTime.textContent = kingOfTheTrack.tempo.toFixed(3) + 's';
+                    elements.kingPilotoInfo.textContent = `${kingOfTheTrack.nome} - ${kingOfTheTrack.categoria}`;
+                    elements.kingTrack.textContent = kingOfTheTrack.pista;
+                } else {
+                    elements.kingTime.textContent = '0.000s';
+                    elements.kingPilotoInfo.textContent = 'Aguardando tempos...';
+                    elements.kingTrack.textContent = '';
+                }
+
+                // Encontrando e atualizando os recordes de pista
+                const records = { pista1: { tempo: Infinity, nome: '', categoria: '' }, pista2: { tempo: Infinity, nome: '', categoria: '' } };
+
+                data.forEach(item => {
+                    if (item.tempo_p1 > 0 && item.tempo_p1 < records.pista1.tempo) {
+                        records.pista1.tempo = item.tempo_p1;
+                        records.pista1.nome = item.nome_p1;
+                        records.pista1.categoria = item.categoria_p1;
+                    }
+                    if (item.tempo_p2 > 0 && item.tempo_p2 < records.pista2.tempo) {
+                        records.pista2.tempo = item.tempo_p2;
+                        records.pista2.nome = item.nome_p2;
+                        records.pista2.categoria = item.categoria_p2;
+                    }
+                });
+
+                // Atualiza a exibição do recorde e do piloto
+                if (records.pista1.tempo !== Infinity) {
+                    elements.recordPista1Time.textContent = records.pista1.tempo.toFixed(3) + 's';
+                    elements.recordPista1Info.textContent = `${records.pista1.nome} - ${records.pista1.categoria}`;
+                } else {
+                    elements.recordPista1Time.textContent = '0.000s';
+                    elements.recordPista1Info.textContent = 'Aguardando...';
+                }
+
+                if (records.pista2.tempo !== Infinity) {
+                    elements.recordPista2Time.textContent = records.pista2.tempo.toFixed(3) + 's';
+                    elements.recordPista2Info.textContent = `${records.pista2.nome} - ${records.pista2.categoria}`;
+                } else {
+                    elements.recordPista2Time.textContent = '0.000s';
+                    elements.recordPista2Info.textContent = 'Aguardando...';
+                }
+                
+                const checkAndAnimateRecord = (tempo, pistaId) => {
+                    const pista = pistaRecords[pistaId];
+                    if (tempo > 0 && tempo < pista.record) {
+                        pista.record = tempo;
+                        pista.boxEl.classList.add('new-record');
+                        setTimeout(() => {
+                            pista.boxEl.classList.remove('new-record');
+                        }, 3000);
+                    }
+                };
+
+                checkAndAnimateRecord(records.pista1.tempo, 'pista1');
+                checkAndAnimateRecord(records.pista2.tempo, 'pista2');
+
+
+                let rankingArray = Object.values(competidores)
+                    .filter(c => c.melhorTempoP1 !== Infinity && c.melhorTempoP2 !== Infinity)
+                    .map(c => ({
+                        ...c,
+                        somaMelhoresTempos: c.melhorTempoP1 + c.melhorTempoP2
+                    }))
+                    .sort((a, b) => a.somaMelhoresTempos - b.somaMelhoresTempos);
+
+                const categorias = new Set(Object.values(competidores).map(c => c.categoria).filter(c => c));
+                const categoriasArray = ['TODOS', ...Array.from(categorias).sort()];
+                const categoriaSelecionada = elements.categoriaSelect.value;
+                if (!document.getElementById('categoria').hasChildNodes() || !categoriasArray.includes(categoriaSelecionada)) {
+                    elements.categoriaSelect.innerHTML = categoriasArray.map(c => `<option value="${c}">${c}</option>`).join('');
+                }
+                
+                if (categoriaSelecionada && categoriaSelecionada !== 'TODOS') {
+                    rankingArray = rankingArray.filter(c => c.categoria === categoriaSelecionada);
+                }
+
+                elements.rankingBody.innerHTML = '';
+                
+                if (rankingArray.length > 0) {
+                    const melhorTempoTotal = rankingArray[0].somaMelhoresTempos;
+                    rankingArray.forEach((competidor, index) => {
+                        const diferenca = competidor.somaMelhoresTempos - melhorTempoTotal;
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td>${competidor.nome}</td>
+                            <td>${competidor.categoria}</td>
+                            <td>${competidor.melhorTempoP1.toFixed(3) + 's'}</td>
+                            <td>${competidor.melhorTempoP2.toFixed(3) + 's'}</td>
+                            <td>${competidor.somaMelhoresTempos.toFixed(3) + 's'}</td>
+                            <td>${diferenca > 0 ? '+' + diferenca.toFixed(3) + 's' : '-'}</td>
+                        `;
+                        elements.rankingBody.appendChild(row);
+                    });
+                } else {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="7" style="text-align: center; color: #999;">Nenhum competidor com tempos registrados para ambas as pistas.</td>`;
+                    elements.rankingBody.appendChild(row);
+                }
+            } catch (error) {
+                console.error("Falha na requisição ao Google Apps Script:", error);
+                // AQUI NÃO FAZEMOS NADA. Apenas logamos o erro para debug.
+                // O código não modifica os elementos do dashboard, mantendo os dados antigos.
+            }
+        }
+        
+        setInterval(updateRanking, 3000); // Exemplo com 3 segundos
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            updateRanking();
+        });
+    </script>
+</body>
+</html>
